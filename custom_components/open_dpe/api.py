@@ -65,7 +65,11 @@ class TempoDay:
 
 def _probability(row: dict, key: str) -> float:
     value = row[key]
-    if isinstance(value, bool) or not isinstance(value, int | float) or not 0 <= value <= 1:
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, int | float)
+        or not 0 <= value <= 1
+    ):
         raise ValueError(f"{key} is not a probability: {value!r}")
     return float(value)
 

@@ -86,7 +86,9 @@ class TempoForecastSensor(OpenDpeSensor):
         self._attr_extra_state_attributes = {
             "days": [day.as_dict() for day in days],
             "fetched_at": dt_util.as_local(forecast.fetched_at).isoformat(),
-            "published_at": dt_util.as_local(published).isoformat() if published else None,
+            "published_at": dt_util.as_local(published).isoformat()
+            if published
+            else None,
         }
 
 
@@ -101,7 +103,9 @@ class TempoNextSensor(OpenDpeSensor):
         self._colour = colour
 
     def _update_attrs(self) -> None:
-        day = next((d for d in self.coordinator.upcoming() if d.color == self._colour), None)
+        day = next(
+            (d for d in self.coordinator.upcoming() if d.color == self._colour), None
+        )
         self._attr_native_value = day.date if day else None
         self._attr_extra_state_attributes = (
             {

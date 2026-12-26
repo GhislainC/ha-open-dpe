@@ -9,8 +9,7 @@ requires-python = ">=3.14.2"
 dev = [
     "prek",
     # Home Assistant and its pytest fixtures, one release per Home Assistant
-    # version, the oldest in hacs.json. The extra pins habluetooth, without
-    # which every test fails.
+    # version. The extra pins habluetooth, without which every test fails.
     "pytest-homeassistant[bluetooth]==2026.12.3",
     "ruff",
     "ty",
@@ -29,7 +28,7 @@ testpaths = ["tests"]
 
 [tool.ruff]
 target-version = "py314"
-line-length = 100
+line-length = 88
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "ASYNC", "RUF"]

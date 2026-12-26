@@ -1,6 +1,8 @@
 {
   "name": "Open DPE",
-  "content_in_root": false,
-  "homeassistant": "2026.12.3",
-  "country": ["FR"]
+  "homeassistant": "2026.11.0",
+  "country": ["FR"],
+  "zip_release": true,
+  "filename": "open_dpe.zip",
+  "hide_default_branch": true
 }

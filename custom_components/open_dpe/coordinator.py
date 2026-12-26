@@ -40,22 +40,30 @@ class OpenDpeCoordinator(DataUpdateCoordinator[Forecast]):
 
     def __init__(self, hass: HomeAssistant, entry: OpenDpeConfigEntry) -> None:
         super().__init__(
-            hass, _LOGGER, config_entry=entry, name=DOMAIN, update_interval=UPDATE_INTERVAL
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=DOMAIN,
+            update_interval=UPDATE_INTERVAL,
         )
 
     async def _async_update_data(self) -> Forecast:
         try:
-            days, published_at = await fetch_forecast(async_get_clientsession(self.hass))
+            days, published_at = await fetch_forecast(
+                async_get_clientsession(self.hass)
+            )
         except OpenDpeError as err:
             raise UpdateFailed(str(err)) from err
         return Forecast(days, dt_util.utcnow(), published_at)
 
     @property
     def fresh(self) -> bool:
-        return self.data is not None and dt_util.utcnow() - self.data.fetched_at <= MAX_AGE
+        return (
+            self.data is not None and dt_util.utcnow() - self.data.fetched_at <= MAX_AGE
+        )
 
     def upcoming(self) -> list[TempoDay]:
-        """The days after the running one, which the feed lists until its morning update."""
+        """The days after today's, which the feed lists until its morning update."""
         today = tempo_day(dt_util.now())
         return [day for day in self.data.days if day.date > today]
 

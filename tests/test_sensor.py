@@ -73,7 +73,9 @@ async def test_forecast_attributes_for_the_dashboard_card(hass, aioclient_mock):
         ("2026-12-27 06:00:00+01:00", "2026-12-28", "12", 3),
     ],
 )
-async def test_day_starts_at_six(hass, aioclient_mock, freezer, now, first, count, days_until):
+async def test_day_starts_at_six(
+    hass, aioclient_mock, freezer, now, first, count, days_until
+):
     freezer.move_to(now)
     serve(aioclient_mock)
     await setup_entry(hass)
