@@ -72,6 +72,14 @@ uv run prek run --all-files
 The tests also run on each new Home Assistant beta and release, and an issue is
 opened if they fail.
 
+The JSON format of the live feed is checked every day too, and an issue is opened
+if it changes. To run that check:
+
+```shell
+curl -sSfL -o feed.json https://open-dpe.fr/assets/tempo_days.json
+OPEN_DPE_FEED=feed.json uv run pytest tests/test_live_feed.py
+```
+
 ## Releasing
 
 Changes reach `main` through squash merged pull requests. Each has one label,
