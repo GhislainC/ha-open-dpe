@@ -4,7 +4,7 @@ The [Tempo colour forecast](https://open-dpe.fr/tempo-forecast/) of open-dpe.fr 
 
 [Français](#français)
 
-> This is an estimate, not the official colour, which RTE announces the day before. This project is not affiliated with Open DPE, EDF or RTE.
+> This is an estimate, not the official colour, which RTE announces the day before. This project is not affiliated with Home Assistant, Open DPE, EDF or RTE.
 
 ## Install
 
@@ -49,15 +49,6 @@ actions:
         ({{ (state_attr('sensor.open_dpe_tempo_j1', 'probability') * 100) | round }} %).
 ```
 
-## Replacing a template sensor `sensor.tempo_prevision`
-
-`sensor.open_dpe_tempo_forecast` has the same `days` and `fetched_at` attributes, so a card written for such a sensor keeps working.
-
-1. Install the integration and compare both sensors.
-2. Remove the forecast template sensor (and whatever only feeds it) from your YAML, then restart.
-3. In *Settings → Devices & services → Entities*, delete the now unavailable `sensor.tempo_prevision`.
-4. Rename `sensor.open_dpe_tempo_forecast` to `sensor.tempo_prevision`.
-
 ## Development
 
 ```bash
@@ -77,7 +68,7 @@ The code is under the [MIT licence](LICENSE). The forecast data is published by 
 
 La [prévision des couleurs Tempo](https://open-dpe.fr/tempo-forecast/) d'open-dpe.fr dans Home Assistant : la couleur probable (bleu, blanc, rouge) des jours Tempo d'EDF plusieurs jours à l'avance.
 
-> Il s'agit d'une estimation, pas de la couleur officielle, annoncée par RTE la veille. Ce projet n'est affilié ni à Open DPE, ni à EDF, ni à RTE.
+> Il s'agit d'une estimation, pas de la couleur officielle, annoncée par RTE la veille. Ce projet n'est affilié ni à Home Assistantn, ni à Open DPE, ni à EDF, ni à RTE.
 
 **Installation** (Home Assistant 2026.10.4 ou plus récent) : ajoutez `https://github.com/GhislainC/ha_open_dpe` comme dépôt personnalisé HACS de type *Intégration*, installez *Open DPE*, redémarrez, puis *Paramètres → Appareils et services → Ajouter une intégration → Open DPE*.
 
