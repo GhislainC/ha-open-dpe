@@ -10,7 +10,7 @@ The [Tempo colour forecast](https://open-dpe.fr/tempo-forecast/) of open-dpe.fr 
 
 Needs Home Assistant 2026.12.3 or later.
 
-- **HACS:** add `https://github.com/GhislainC/ha_open_dpe` as a custom repository of type *Integration*, install *Open DPE*, restart.
+- **HACS:** add `https://github.com/GhislainC/ha-open-dpe` as a custom repository of type *Integration*, install *Open DPE*, restart.
 - **By hand:** copy `custom_components/open_dpe` into the `custom_components` folder of your configuration, restart.
 
 Then *Settings → Devices & services → Add integration → Open DPE*. There is nothing to fill in.
@@ -77,9 +77,9 @@ The code is under the [MIT licence](LICENSE). The forecast data is published by 
 
 La [prévision des couleurs Tempo](https://open-dpe.fr/tempo-forecast/) d'open-dpe.fr dans Home Assistant : la couleur probable (bleu, blanc, rouge) des jours Tempo d'EDF plusieurs jours à l'avance.
 
-> Il s'agit d'une estimation, pas de la couleur officielle, annoncée par RTE la veille. Ce projet n'est affilié ni à Home Assistantn, ni à Open DPE, ni à EDF, ni à RTE.
+> Il s'agit d'une estimation, pas de la couleur officielle, annoncée par RTE la veille. Ce projet n'est affilié ni à Home Assistant, ni à Open DPE, ni à EDF, ni à RTE.
 
-**Installation** (Home Assistant 2026.12.3 ou plus récent) : ajoutez `https://github.com/GhislainC/ha_open_dpe` comme dépôt personnalisé HACS de type *Intégration*, installez *Open DPE*, redémarrez, puis *Paramètres → Appareils et services → Ajouter une intégration → Open DPE*.
+**Installation** (Home Assistant 2026.12.3 ou plus récent) : ajoutez `https://github.com/GhislainC/ha-open-dpe` comme dépôt personnalisé HACS de type *Intégration*, installez *Open DPE*, redémarrez, puis *Paramètres → Appareils et services → Ajouter une intégration → Open DPE*.
 
 **Entités :**
 

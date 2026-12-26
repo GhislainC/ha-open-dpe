@@ -4,10 +4,10 @@
   "categories": ["energy.energy_prices"],
   "codeowners": ["@GhislainC"],
   "config_flow": true,
-  "documentation": "https://github.com/GhislainC/ha_open_dpe",
+  "documentation": "https://github.com/GhislainC/ha-open-dpe",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/GhislainC/ha_open_dpe/issues",
+  "issue_tracker": "https://github.com/GhislainC/ha-open-dpe/issues",
   "single_config_entry": true,
-  "version": "0.1.0"
+  "version": "0.2.0"
 }
