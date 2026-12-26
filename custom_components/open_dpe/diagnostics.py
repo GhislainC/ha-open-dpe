@@ -17,6 +17,8 @@ async def async_get_config_entry_diagnostics(
     return {
         "last_update_success": coordinator.last_update_success,
         "fetched_at": forecast.fetched_at.isoformat(),
-        "published_at": forecast.published_at.isoformat() if forecast.published_at else None,
+        "published_at": forecast.published_at.isoformat()
+        if forecast.published_at
+        else None,
         "days": [day.as_dict() for day in forecast.days],
     }

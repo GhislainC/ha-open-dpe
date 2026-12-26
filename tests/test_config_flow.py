@@ -11,7 +11,9 @@ from .conftest import serve, setup_entry
 
 
 async def start(hass):
-    return await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    return await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
 
 
 async def test_success(hass, aioclient_mock):
