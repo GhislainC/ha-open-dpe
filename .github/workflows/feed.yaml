@@ -1,0 +1,102 @@
+name: Open DPE feed
+
+# Checks every day that the site still serves the JSON format which the tests
+# saved. A change opens an issue; close it to have the feed checked again.
+
+on:
+  schedule:
+    - cron: "45 5 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: feed
+
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    env:
+      TITLE: The Open DPE feed has changed
+    steps:
+      - name: Look for an open issue
+        id: issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
+            --author "app/github-actions" --limit 100 --json title --jq '.[].title')
+          if grep -qxF "$TITLE" <<< "$open"; then
+            echo "Not checked while the issue '$TITLE' is open"
+          else
+            echo "check=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        if: steps.issue.outputs.check
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        if: steps.issue.outputs.check
+      # Apart from the test, so that a failed installation opens no issue
+      - name: Install the test environment
+        if: steps.issue.outputs.check
+        run: uv sync --locked
+      # A missing file is a moved feed; a site which is down is not.
+      - name: Download the feed
+        id: download
+        if: steps.issue.outputs.check
+        run: |
+          set -euo pipefail
+          read -r url agent < <(python3 -c '
+          import runpy
+          const = runpy.run_path("custom_components/open_dpe/const.py")
+          print(const["TEMPO_URL"], const["USER_AGENT"])')
+          status=$(curl -sS --location --max-time 20 --retry 3 --retry-all-errors \
+            --user-agent "$agent" --output "$RUNNER_TEMP/feed.json" \
+            --write-out '%{http_code}' "$url") || status="no answer ($status)"
+          case $status in
+            200) ;;
+            404 | 410)
+              echo "moved=true" >> "$GITHUB_OUTPUT"
+              echo "::error::$url answered $status"
+              exit 1
+              ;;
+            *)
+              echo "::error::Cannot read $url: $status"
+              exit 1
+              ;;
+          esac
+      - name: Test
+        id: pytest
+        if: steps.download.outcome == 'success'
+        run: >
+          OPEN_DPE_FEED="$RUNNER_TEMP/feed.json"
+          uv run --locked pytest -v tests/test_live_feed.py
+      - name: Open an issue
+        if: >
+          failure() && (steps.pytest.outcome == 'failure'
+          || steps.download.outputs.moved)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CAUSE: >-
+            ${{ steps.download.outputs.moved
+            && 'The feed is no longer at its address'
+            || 'The feed no longer has the expected format' }}
+        run: |
+          set -euo pipefail
+          gh issue create --repo "$GITHUB_REPOSITORY" --label bug --title "$TITLE" \
+            --body "$CAUSE: [see the run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID).
+
+          To reproduce:
+
+          \`\`\`shell
+          curl -sSfL -o feed.json https://open-dpe.fr/assets/tempo_days.json
+          OPEN_DPE_FEED=feed.json uv run pytest tests/test_live_feed.py
+          \`\`\`
+
+          The feed is not checked again while this issue is open."
