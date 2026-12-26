@@ -51,11 +51,20 @@ actions:
 
 ## Development
 
+With [uv](https://docs.astral.sh/uv/), which creates the environment on the first run:
+
 ```bash
-uv venv --python 3.14 .venv
-VIRTUAL_ENV=.venv uv pip install -r requirements_test.txt
-.venv/bin/pytest
-.venv/bin/ruff check .
+uv run pytest
+uv run ruff check
+uv run ruff format
+uv run ty check
+```
+
+[prek](https://github.com/j178/prek) runs the linters, the formatter and the type checker before each commit:
+
+```bash
+uv run prek install
+uv run prek run --all-files
 ```
 
 ## Licence
