@@ -8,7 +8,7 @@ The [Tempo colour forecast](https://open-dpe.fr/tempo-forecast/) of open-dpe.fr 
 
 ## Install
 
-Needs Home Assistant 2026.10.4 or later.
+Needs Home Assistant 2026.12.3 or later.
 
 - **HACS:** add `https://github.com/GhislainC/ha_open_dpe` as a custom repository of type *Integration*, install *Open DPE*, restart.
 - **By hand:** copy `custom_components/open_dpe` into the `custom_components` folder of your configuration, restart.
@@ -70,7 +70,7 @@ La [prévision des couleurs Tempo](https://open-dpe.fr/tempo-forecast/) d'open-d
 
 > Il s'agit d'une estimation, pas de la couleur officielle, annoncée par RTE la veille. Ce projet n'est affilié ni à Home Assistantn, ni à Open DPE, ni à EDF, ni à RTE.
 
-**Installation** (Home Assistant 2026.10.4 ou plus récent) : ajoutez `https://github.com/GhislainC/ha_open_dpe` comme dépôt personnalisé HACS de type *Intégration*, installez *Open DPE*, redémarrez, puis *Paramètres → Appareils et services → Ajouter une intégration → Open DPE*.
+**Installation** (Home Assistant 2026.12.3 ou plus récent) : ajoutez `https://github.com/GhislainC/ha_open_dpe` comme dépôt personnalisé HACS de type *Intégration*, installez *Open DPE*, redémarrez, puis *Paramètres → Appareils et services → Ajouter une intégration → Open DPE*.
 
 **Entités :**
 

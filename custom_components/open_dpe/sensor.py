@@ -2,15 +2,11 @@
 
 from __future__ import annotations
 
-from datetime import date
-from typing import Any
-
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .api import TempoDay
 from .const import COLOURS, FORECAST_DAYS
 from .coordinator import OpenDpeConfigEntry, OpenDpeCoordinator, tempo_day
 from .entity import OpenDpeEntity
@@ -39,34 +35,37 @@ class OpenDpeSensor(OpenDpeEntity, SensorEntity):
         # The same ids whatever the language of Home Assistant.
         self.entity_id = f"sensor.open_dpe_{key}"
 
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self._update_attrs()
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        self._update_attrs()
+        super()._handle_coordinator_update()
+
+    def _update_attrs(self) -> None:
+        """Recompute the state from the forecast and the time."""
+        raise NotImplementedError
+
 
 class TempoDaySensor(OpenDpeSensor):
     """Forecast colour of the Tempo day ``offset`` days after the running one."""
 
     _attr_device_class = SensorDeviceClass.ENUM
-    _attr_options = list(COLOURS)
     _attr_translation_key = "tempo_day"
 
     def __init__(self, coordinator: OpenDpeCoordinator, offset: int) -> None:
         super().__init__(coordinator, f"tempo_j{offset}")
         self._offset = offset
+        self._attr_options = list(COLOURS)
         self._attr_translation_placeholders = {"day": str(offset)}
 
-    @property
-    def _day(self) -> TempoDay | None:
-        return self.coordinator.day_ahead(self._offset)
-
-    @property
-    def native_value(self) -> str | None:
-        return day.color if (day := self._day) else None
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any] | None:
-        if not (day := self._day):
-            return None
-        attributes = day.as_dict()
-        del attributes["color"]
-        return attributes
+    def _update_attrs(self) -> None:
+        day = self.coordinator.day_ahead(self._offset)
+        attributes = day.as_dict() if day else {}
+        self._attr_native_value = attributes.pop("color", None)
+        self._attr_extra_state_attributes = attributes
 
 
 class TempoForecastSensor(OpenDpeSensor):
@@ -79,16 +78,13 @@ class TempoForecastSensor(OpenDpeSensor):
     def __init__(self, coordinator: OpenDpeCoordinator) -> None:
         super().__init__(coordinator, "tempo_forecast")
 
-    @property
-    def native_value(self) -> int:
-        return len(self.coordinator.upcoming())
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
+    def _update_attrs(self) -> None:
         forecast = self.coordinator.data
         published = forecast.published_at
-        return {
-            "days": [day.as_dict() for day in self.coordinator.upcoming()],
+        days = self.coordinator.upcoming()
+        self._attr_native_value = len(days)
+        self._attr_extra_state_attributes = {
+            "days": [day.as_dict() for day in days],
             "fetched_at": dt_util.as_local(forecast.fetched_at).isoformat(),
             "published_at": dt_util.as_local(published).isoformat() if published else None,
         }
@@ -104,20 +100,15 @@ class TempoNextSensor(OpenDpeSensor):
         self._attr_translation_key = _NEXT[colour]
         self._colour = colour
 
-    @property
-    def _day(self) -> TempoDay | None:
-        return next((d for d in self.coordinator.upcoming() if d.color == self._colour), None)
-
-    @property
-    def native_value(self) -> date | None:
-        return day.date if (day := self._day) else None
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any] | None:
-        if not (day := self._day):
-            return None
-        return {
-            "probability": day.probability,
-            "reliable": day.reliable,
-            "days_until": (day.date - tempo_day(dt_util.now())).days,
-        }
+    def _update_attrs(self) -> None:
+        day = next((d for d in self.coordinator.upcoming() if d.color == self._colour), None)
+        self._attr_native_value = day.date if day else None
+        self._attr_extra_state_attributes = (
+            {
+                "probability": day.probability,
+                "reliable": day.reliable,
+                "days_until": (day.date - tempo_day(dt_util.now())).days,
+            }
+            if day
+            else {}
+        )

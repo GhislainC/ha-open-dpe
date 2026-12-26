@@ -4,9 +4,9 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import aiohttp
-import pytest
 from homeassistant.config_entries import ConfigEntryState
-from pytest_homeassistant_custom_component.common import async_fire_time_changed
+import pytest
+from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.open_dpe.coordinator import tempo_day
 from custom_components.open_dpe.diagnostics import async_get_config_entry_diagnostics

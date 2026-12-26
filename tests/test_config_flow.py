@@ -1,9 +1,9 @@
 """Adding the integration."""
 
 import aiohttp
-import pytest
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.data_entry_flow import FlowResultType
+import pytest
 
 from custom_components.open_dpe.const import DOMAIN
 
