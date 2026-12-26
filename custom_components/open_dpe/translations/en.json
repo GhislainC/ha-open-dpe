@@ -1,0 +1,38 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Open DPE",
+        "description": "Add the Tempo day colour forecast from open-dpe.fr."
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach open-dpe.fr.",
+      "invalid_response": "open-dpe.fr did not return a valid forecast."
+    },
+    "abort": {
+      "single_instance_allowed": "Already configured. Only one configuration is possible."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "tempo_day": {
+        "name": "Tempo colour D+{day}",
+        "state": {
+          "bleu": "Blue",
+          "blanc": "White",
+          "rouge": "Red"
+        }
+      },
+      "tempo_forecast": {
+        "name": "Tempo forecast"
+      },
+      "tempo_next_red": {
+        "name": "Next forecast red day"
+      },
+      "tempo_next_white": {
+        "name": "Next forecast white day"
+      }
+    }
+  }
+}

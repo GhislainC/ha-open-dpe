@@ -1,0 +1,5 @@
+pytest-homeassistant-custom-component==0.13.375
+ruff
+# Home Assistant pins its Bluetooth stack in package_constraints.txt, which pip
+# does not read: a newer habluetooth breaks every test's setup.
+habluetooth==7.1.2

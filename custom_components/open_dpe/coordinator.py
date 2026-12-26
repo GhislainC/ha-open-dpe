@@ -1,0 +1,80 @@
+"""Poll the forecast and keep the last good one."""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.event import async_track_time_change
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
+
+from .api import OpenDpeError, TempoDay, fetch_forecast
+from .const import DAY_START_HOUR, DOMAIN, MAX_AGE, UPDATE_INTERVAL
+
+_LOGGER = logging.getLogger(__name__)
+
+type OpenDpeConfigEntry = ConfigEntry[OpenDpeCoordinator]
+
+
+@dataclass(frozen=True)
+class Forecast:
+    days: tuple[TempoDay, ...]
+    fetched_at: datetime
+    published_at: datetime | None
+
+
+def tempo_day(now: datetime) -> date:
+    """The Tempo day running at local time ``now``."""
+    return (now - timedelta(hours=DAY_START_HOUR)).date()
+
+
+class OpenDpeCoordinator(DataUpdateCoordinator[Forecast]):
+    """The Tempo forecast."""
+
+    config_entry: OpenDpeConfigEntry
+
+    def __init__(self, hass: HomeAssistant, entry: OpenDpeConfigEntry) -> None:
+        super().__init__(
+            hass, _LOGGER, config_entry=entry, name=DOMAIN, update_interval=UPDATE_INTERVAL
+        )
+
+    async def _async_update_data(self) -> Forecast:
+        try:
+            days, published_at = await fetch_forecast(async_get_clientsession(self.hass))
+        except OpenDpeError as err:
+            raise UpdateFailed(str(err)) from err
+        return Forecast(days, dt_util.utcnow(), published_at)
+
+    @property
+    def fresh(self) -> bool:
+        return self.data is not None and dt_util.utcnow() - self.data.fetched_at <= MAX_AGE
+
+    def upcoming(self) -> list[TempoDay]:
+        """The days after the running one, which the feed lists until its morning update."""
+        today = tempo_day(dt_util.now())
+        return [day for day in self.data.days if day.date > today]
+
+    def day(self, when: date) -> TempoDay | None:
+        return next((day for day in self.upcoming() if day.date == when), None)
+
+    def day_ahead(self, offset: int) -> TempoDay | None:
+        return self.day(tempo_day(dt_util.now()) + timedelta(days=offset))
+
+    @callback
+    def async_start_clock(self) -> CALLBACK_TYPE:
+        """Rewrite the states every hour.
+
+        Days shift at 6:00, and the forecast expires, without new data: the
+        coordinator stays silent after the first of several failed updates.
+        """
+
+        @callback
+        def _tick(_now: datetime) -> None:
+            self.async_update_listeners()
+
+        return async_track_time_change(self.hass, _tick, minute=0, second=0)

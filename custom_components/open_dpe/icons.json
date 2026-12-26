@@ -1,0 +1,18 @@
+{
+  "entity": {
+    "sensor": {
+      "tempo_day": {
+        "default": "mdi:calendar-question"
+      },
+      "tempo_forecast": {
+        "default": "mdi:calendar-month"
+      },
+      "tempo_next_red": {
+        "default": "mdi:calendar-alert"
+      },
+      "tempo_next_white": {
+        "default": "mdi:calendar-star"
+      }
+    }
+  }
+}

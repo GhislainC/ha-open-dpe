@@ -1,0 +1,38 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Open DPE",
+        "description": "Ajouter la prévision des couleurs Tempo d'open-dpe.fr."
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossible de joindre open-dpe.fr.",
+      "invalid_response": "open-dpe.fr n'a pas renvoyé de prévision valide."
+    },
+    "abort": {
+      "single_instance_allowed": "Déjà configuré. Une seule configuration est possible."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "tempo_day": {
+        "name": "Couleur Tempo J+{day}",
+        "state": {
+          "bleu": "Bleu",
+          "blanc": "Blanc",
+          "rouge": "Rouge"
+        }
+      },
+      "tempo_forecast": {
+        "name": "Prévision Tempo"
+      },
+      "tempo_next_red": {
+        "name": "Prochain jour rouge prévu"
+      },
+      "tempo_next_white": {
+        "name": "Prochain jour blanc prévu"
+      }
+    }
+  }
+}
