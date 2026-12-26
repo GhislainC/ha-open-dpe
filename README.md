@@ -8,10 +8,10 @@ The [Tempo colour forecast](https://open-dpe.fr/tempo-forecast/) of open-dpe.fr 
 
 ## Install
 
-Needs Home Assistant 2026.12.3 or later.
+Needs Home Assistant 2026.11.0 or later.
 
 - **HACS:** add `https://github.com/GhislainC/ha-open-dpe` as a custom repository of type *Integration*, install *Open DPE*, restart.
-- **By hand:** copy `custom_components/open_dpe` into the `custom_components` folder of your configuration, restart.
+- **By hand:** unzip `open_dpe.zip` from the [latest release](https://github.com/GhislainC/ha-open-dpe/releases/latest) into `custom_components/open_dpe` in your configuration folder, restart.
 
 Then *Settings → Devices & services → Add integration → Open DPE*. There is nothing to fill in.
 
@@ -51,21 +51,34 @@ actions:
 
 ## Development
 
-With [uv](https://docs.astral.sh/uv/), which creates the environment on the first run:
+With [uv](https://docs.astral.sh/uv/), which creates the environment on the
+first run:
 
-```bash
+```shell
 uv run pytest
 uv run ruff check
 uv run ruff format
 uv run ty check
 ```
 
-[prek](https://github.com/j178/prek) runs the linters, the formatter and the type checker before each commit:
+[prek](https://github.com/j178/prek) runs the linters, the formatter and the type
+checker before each commit:
 
-```bash
+```shell
 uv run prek install
 uv run prek run --all-files
 ```
+
+## Releasing
+
+Changes reach `main` through squash merged pull requests. Each has one label,
+which sets its section in the release notes and the next version:
+`breaking-change` or `enhancement` (minor version), `bug`, `documentation`,
+`maintenance` or `dependencies` (patch version), or `skip-changelog`.
+
+Release Drafter keeps a draft release up to date. Publishing it is the release:
+a workflow writes the version of the tag in `manifest.json` and attaches the zip
+which HACS installs.
 
 ## Licence
 
@@ -79,7 +92,7 @@ La [prévision des couleurs Tempo](https://open-dpe.fr/tempo-forecast/) d'open-d
 
 > Il s'agit d'une estimation, pas de la couleur officielle, annoncée par RTE la veille. Ce projet n'est affilié ni à Home Assistant, ni à Open DPE, ni à EDF, ni à RTE.
 
-**Installation** (Home Assistant 2026.12.3 ou plus récent) : ajoutez `https://github.com/GhislainC/ha-open-dpe` comme dépôt personnalisé HACS de type *Intégration*, installez *Open DPE*, redémarrez, puis *Paramètres → Appareils et services → Ajouter une intégration → Open DPE*.
+**Installation** (Home Assistant 2026.11.0 ou plus récent) : ajoutez `https://github.com/GhislainC/ha-open-dpe` comme dépôt personnalisé HACS de type *Intégration*, installez *Open DPE*, redémarrez, puis *Paramètres → Appareils et services → Ajouter une intégration → Open DPE*.
 
 **Entités :**
 
