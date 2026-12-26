@@ -1,6 +1,7 @@
 {
   "domain": "open_dpe",
   "name": "Open DPE",
+  "categories": ["energy.energy_prices"],
   "codeowners": ["@GhislainC"],
   "config_flow": true,
   "documentation": "https://github.com/GhislainC/ha_open_dpe",
