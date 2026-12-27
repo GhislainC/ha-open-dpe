@@ -5,10 +5,11 @@ from __future__ import annotations
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.const import MATCH_ALL
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .const import COLOURS, FORECAST_DAYS
+from .const import COLOURS, CONF_DAYS, DEFAULT_DAYS, DOMAIN, MAX_DAYS
 from .coordinator import OpenDpeConfigEntry, OpenDpeCoordinator, tempo_day
 from .entity import OpenDpeEntity
 
@@ -21,13 +22,31 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
+    days = entry.options.get(CONF_DAYS, DEFAULT_DAYS)
+    _remove_days_beyond(hass, entry, days)
     async_add_entities(
         [
-            *(TempoDaySensor(coordinator, n) for n in range(1, FORECAST_DAYS + 1)),
+            *(TempoDaySensor(coordinator, n) for n in range(1, days + 1)),
             TempoForecastSensor(coordinator),
             *(TempoNextSensor(coordinator, colour) for colour in _NEXT),
         ]
     )
+
+
+@callback
+def _remove_days_beyond(
+    hass: HomeAssistant, entry: OpenDpeConfigEntry, days: int
+) -> None:
+    """Forget the sensors of the days no longer wanted.
+
+    Left in the registry, they would stay as entities no longer provided.
+    """
+    registry = er.async_get(hass)
+    for offset in range(days + 1, MAX_DAYS + 1):
+        if entity_id := registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{entry.entry_id}_tempo_j{offset}"
+        ):
+            registry.async_remove(entity_id)
 
 
 class OpenDpeSensor(OpenDpeEntity, SensorEntity):

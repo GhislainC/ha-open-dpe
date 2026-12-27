@@ -3,7 +3,13 @@
     "step": {
       "user": {
         "title": "Open DPE",
-        "description": "Ajouter la prévision des couleurs Tempo d'open-dpe.fr."
+        "description": "Ajouter la prévision des couleurs Tempo d'open-dpe.fr.",
+        "data": {
+          "days": "Nombre de jours"
+        },
+        "data_description": {
+          "days": "Capteurs de couleur quotidiens à créer, à partir de J+1. Le réduire supprime les capteurs des jours au-delà."
+        }
       }
     },
     "error": {
@@ -12,6 +18,19 @@
     },
     "abort": {
       "single_instance_allowed": "Déjà configuré. Une seule configuration est possible."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Open DPE",
+        "data": {
+          "days": "Nombre de jours"
+        },
+        "data_description": {
+          "days": "Capteurs de couleur quotidiens à créer, à partir de J+1. Le réduire supprime les capteurs des jours au-delà."
+        }
+      }
     }
   },
   "entity": {

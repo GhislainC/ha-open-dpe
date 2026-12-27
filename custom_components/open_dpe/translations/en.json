@@ -3,7 +3,13 @@
     "step": {
       "user": {
         "title": "Open DPE",
-        "description": "Add the Tempo day colour forecast from open-dpe.fr."
+        "description": "Add the Tempo day colour forecast from open-dpe.fr.",
+        "data": {
+          "days": "Number of days"
+        },
+        "data_description": {
+          "days": "Daily colour sensors to create, from D+1. Lowering it removes the sensors of the days beyond."
+        }
       }
     },
     "error": {
@@ -12,6 +18,19 @@
     },
     "abort": {
       "single_instance_allowed": "Already configured. Only one configuration is possible."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Open DPE",
+        "data": {
+          "days": "Number of days"
+        },
+        "data_description": {
+          "days": "Daily colour sensors to create, from D+1. Lowering it removes the sensors of the days beyond."
+        }
+      }
     }
   },
   "entity": {

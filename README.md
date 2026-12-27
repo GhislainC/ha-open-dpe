@@ -19,18 +19,21 @@ Needs Home Assistant 2026.11.0 or later.
 
 ## Set up
 
-*Settings → Devices & services → Add integration → Open DPE*. There is nothing to fill in.
+*Settings → Devices & services → Add integration → Open DPE*, then choose the number of days: how many daily colour sensors to create, from 1 to 12 (9 by default).
+
+To change it later, use *Configure* on the integration. Lowering it removes the sensors of the days beyond, so automations which use them stop working. The other sensors always cover the whole forecast.
 
 ## Entities
 
 | Entity | State | Attributes |
 |---|---|---|
-| `sensor.open_dpe_tempo_j1` … `_j9` | `bleu`, `blanc` or `rouge` | `date`, `probability`, `probability_bleu`, `probability_blanc`, `probability_rouge`, `margin`, `reliable` |
+| `sensor.open_dpe_tempo_j1` … `_j9` (up to `_j12`) | `bleu`, `blanc` or `rouge` | `date`, `probability`, `probability_bleu`, `probability_blanc`, `probability_rouge`, `margin`, `reliable` |
 | `sensor.open_dpe_tempo_forecast` | number of days forecast | `days` (all of them, with the attributes above and `color`), `fetched_at`, `published_at` |
 | `sensor.open_dpe_tempo_next_red` | date of the next forecast red day | `probability`, `reliable`, `days_until` |
 | `sensor.open_dpe_tempo_next_white` | date of the next forecast white day | `probability`, `reliable`, `days_until` |
 
 - **Probabilities** go from 0 to 1. `margin` is the lead of the most probable colour over the second; a day is `reliable` from 0.15.
+- **A day the forecast does not reach** has the state `unknown`.
 - **Days start at 6:00**, like Tempo days. J+1 is the Tempo day after the running one, so before 6:00 it is the day starting that morning. `days_until` counts the same way.
 - **A next red or white day** can be an unreliable one: check `reliable` before acting on it. The state is `unknown` when none is forecast.
 - **Updates:** the site publishes at about 7:00 and 15:00, and the integration reads it every hour. If the site cannot be reached, the last forecast is kept for 24 hours, then the entities become unavailable. It is not kept across a restart.
@@ -95,11 +98,11 @@ La [prévision des couleurs Tempo](https://open-dpe.fr/tempo-forecast/) d'open-d
 
 <!-- ha-marketplace:exclude-end -->
 
-**Configuration :** *Paramètres → Appareils et services → Ajouter une intégration → Open DPE*. Il n'y a rien à remplir.
+**Configuration :** *Paramètres → Appareils et services → Ajouter une intégration → Open DPE*. Choisissez le nombre de jours, c'est-à-dire de capteurs de couleur quotidiens, de 1 à 12 (9 par défaut). Il se change ensuite avec *Configurer* sur l'intégration. Le réduire supprime les capteurs des jours au-delà : les automatisations qui les utilisent ne fonctionnent plus. Les autres capteurs couvrent toujours toute la prévision.
 
 **Entités :**
 
-- `sensor.open_dpe_tempo_j1` à `_j9` : couleur prévue de J+1 à J+9, avec les probabilités.
+- `sensor.open_dpe_tempo_j1` à `_j9` (jusqu'à `_j12`) : couleur prévue de J+1 à J+9, avec les probabilités. Un jour que la prévision n'atteint pas est `unknown`.
 - `sensor.open_dpe_tempo_forecast` : toute la prévision dans l'attribut `days`, pour les cartes.
 - `sensor.open_dpe_tempo_next_red` et `_next_white` : date du prochain jour rouge ou blanc prévu.
 

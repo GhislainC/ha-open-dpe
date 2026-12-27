@@ -14,7 +14,10 @@ COLOURS = ("bleu", "blanc", "rouge")
 UPDATE_INTERVAL = timedelta(hours=1)
 # How long the last good forecast stays usable when the site cannot be read.
 MAX_AGE = timedelta(hours=24)
-FORECAST_DAYS = 9
+# How many days ahead get a sensor of their own.
+CONF_DAYS = "days"
+DEFAULT_DAYS = 9
+MAX_DAYS = 12
 # A Tempo day runs from 6:00 to 6:00 the next morning.
 DAY_START_HOUR = 6
 # A forecast is reliable when its first colour leads the second by this much.
