@@ -6,6 +6,8 @@ The [Tempo colour forecast](https://open-dpe.fr/tempo-forecast/) of open-dpe.fr 
 
 > This is an estimate, not the official colour, which RTE announces the day before. This project is not affiliated with Home Assistant, Open DPE, EDF or RTE.
 
+<!-- ha-marketplace:exclude-start -->
+
 ## Install
 
 Needs Home Assistant 2026.11.0 or later.
@@ -13,7 +15,11 @@ Needs Home Assistant 2026.11.0 or later.
 - **HACS:** add `https://github.com/GhislainC/ha-open-dpe` as a custom repository of type *Integration*, install *Open DPE*, restart.
 - **By hand:** unzip `open_dpe.zip` from the [latest release](https://github.com/GhislainC/ha-open-dpe/releases/latest) into `custom_components/open_dpe` in your configuration folder, restart.
 
-Then *Settings → Devices & services → Add integration → Open DPE*. There is nothing to fill in.
+<!-- ha-marketplace:exclude-end -->
+
+## Set up
+
+*Settings → Devices & services → Add integration → Open DPE*. There is nothing to fill in.
 
 ## Entities
 
@@ -49,10 +55,14 @@ actions:
         ({{ (state_attr('sensor.open_dpe_tempo_j1', 'probability') * 100) | round }} %).
 ```
 
+<!-- ha-marketplace:exclude-start -->
+
 ## Contributing
 
 Bug reports, ideas and pull requests are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
+
+<!-- ha-marketplace:exclude-end -->
 
 ## Licence
 
@@ -66,7 +76,13 @@ La [prévision des couleurs Tempo](https://open-dpe.fr/tempo-forecast/) d'open-d
 
 > Il s'agit d'une estimation, pas de la couleur officielle, annoncée par RTE la veille. Ce projet n'est affilié ni à Home Assistant, ni à Open DPE, ni à EDF, ni à RTE.
 
-**Installation** (Home Assistant 2026.11.0 ou plus récent) : ajoutez `https://github.com/GhislainC/ha-open-dpe` comme dépôt personnalisé HACS de type *Intégration*, installez *Open DPE*, redémarrez, puis *Paramètres → Appareils et services → Ajouter une intégration → Open DPE*.
+<!-- ha-marketplace:exclude-start -->
+
+**Installation** (Home Assistant 2026.11.0 ou plus récent) : ajoutez `https://github.com/GhislainC/ha-open-dpe` comme dépôt personnalisé HACS de type *Intégration*, installez *Open DPE*, puis redémarrez.
+
+<!-- ha-marketplace:exclude-end -->
+
+**Configuration :** *Paramètres → Appareils et services → Ajouter une intégration → Open DPE*. Il n'y a rien à remplir.
 
 **Entités :**
 
