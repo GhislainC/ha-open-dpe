@@ -1,4 +1,4 @@
-"""Config flow: the number of daily sensors, and check the forecast can be read."""
+"""Config flow: the settings, and check the forecast can be read."""
 
 from __future__ import annotations
 
@@ -21,7 +21,14 @@ from homeassistant.helpers.selector import (
 import probatio
 
 from .api import OpenDpeConnectionError, OpenDpeDataError, fetch_forecast
-from .const import CONF_DAYS, DEFAULT_DAYS, DOMAIN, MAX_DAYS
+from .const import (
+    CONF_DAYS,
+    CONF_MIN_MARGIN,
+    DEFAULT_DAYS,
+    DEFAULT_MIN_MARGIN,
+    DOMAIN,
+    MAX_DAYS,
+)
 
 _SCHEMA = probatio.Schema(
     {
@@ -33,7 +40,19 @@ _SCHEMA = probatio.Schema(
             ),
             # The selector returns a float.
             probatio.Coerce(int),
-        )
+        ),
+        probatio.Required(CONF_MIN_MARGIN, default=DEFAULT_MIN_MARGIN): probatio.All(
+            NumberSelector(
+                NumberSelectorConfig(
+                    min=0,
+                    max=100,
+                    step=1,
+                    unit_of_measurement="%",
+                    mode=NumberSelectorMode.BOX,
+                )
+            ),
+            probatio.Coerce(int),
+        ),
     }
 )
 
@@ -71,7 +90,7 @@ class OpenDpeConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class OpenDpeOptionsFlow(OptionsFlowWithReload):
-    """Change the number of daily sensors."""
+    """Change the settings."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -81,6 +100,7 @@ class OpenDpeOptionsFlow(OptionsFlowWithReload):
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(
-                _SCHEMA, self.config_entry.options
+                _SCHEMA,
+                {CONF_MIN_MARGIN: DEFAULT_MIN_MARGIN} | self.config_entry.options,
             ),
         )

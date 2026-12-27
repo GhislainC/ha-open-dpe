@@ -94,6 +94,36 @@ async def test_changing_the_number_of_days(hass, aioclient_mock):
     assert registry.async_get("sensor.in_five_days")
 
 
+def reliability(hass):
+    """``reliable`` of the next red and white days, from each sensor showing it."""
+    days = {d["date"]: d for d in hass.states.get(FORECAST).attributes["days"]}
+    return [
+        (
+            hass.states.get(entity_id).attributes["reliable"],
+            days[date]["reliable"],
+            hass.states.get(f"sensor.open_dpe_tempo_j{offset}").attributes["reliable"],
+        )
+        for entity_id, date, offset in (
+            (RED, "2026-12-30", 4),
+            (WHITE, "2027-01-04", 9),
+        )
+    ]
+
+
+async def test_changing_the_reliability_threshold(hass, aioclient_mock):
+    serve(aioclient_mock)
+    entry = await setup_entry(hass)
+    assert reliability(hass) == [(True,) * 3, (False,) * 3]
+
+    for min_margin, red, white in ((60, False, False), (3, True, True)):
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        await hass.config_entries.options.async_configure(
+            result["flow_id"], {"min_margin": min_margin}
+        )
+        await hass.async_block_till_done()
+        assert reliability(hass) == [(red,) * 3, (white,) * 3]
+
+
 async def test_forecast_attributes_for_the_dashboard_card(hass, aioclient_mock):
     serve(aioclient_mock)
     await setup_entry(hass)

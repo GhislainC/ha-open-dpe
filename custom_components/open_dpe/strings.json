@@ -3,12 +3,14 @@
     "step": {
       "user": {
         "title": "Open DPE",
-        "description": "Add the Tempo day colour forecast from open-dpe.fr.",
+        "description": "Add the Tempo day colour forecast from open-dpe.fr.\n\n**Reliability margin:** the gap between the most probable colour and the second one. The larger it is, the surer the forecast.\n\n- Blue: 50 %\n- White: 35 %\n- Red: 15 %\n\nThe margin is 50 − 35 = 15 points. With a threshold of 15 %, this day is reliable. With 20 %, it is not.",
         "data": {
-          "days": "Number of days"
+          "days": "Number of days",
+          "min_margin": "Reliability threshold"
         },
         "data_description": {
-          "days": "Daily colour sensors to create, from D+1. Lowering it removes the sensors of the days beyond."
+          "days": "Daily colour sensors to create, from D+1. Lowering it removes the sensors of the days beyond.",
+          "min_margin": "Smallest margin for a day to be reliable. Higher is stricter."
         }
       }
     },
@@ -24,11 +26,14 @@
     "step": {
       "init": {
         "title": "Open DPE",
+        "description": "**Reliability margin:** the gap between the most probable colour and the second one. The larger it is, the surer the forecast.\n\n- Blue: 50 %\n- White: 35 %\n- Red: 15 %\n\nThe margin is 50 − 35 = 15 points. With a threshold of 15 %, this day is reliable. With 20 %, it is not.",
         "data": {
-          "days": "Number of days"
+          "days": "Number of days",
+          "min_margin": "Reliability threshold"
         },
         "data_description": {
-          "days": "Daily colour sensors to create, from D+1. Lowering it removes the sensors of the days beyond."
+          "days": "Daily colour sensors to create, from D+1. Lowering it removes the sensors of the days beyond.",
+          "min_margin": "Smallest margin for a day to be reliable. Higher is stricter."
         }
       }
     }

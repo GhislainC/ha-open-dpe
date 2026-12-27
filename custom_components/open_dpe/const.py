@@ -20,5 +20,7 @@ DEFAULT_DAYS = 9
 MAX_DAYS = 12
 # A Tempo day runs from 6:00 to 6:00 the next morning.
 DAY_START_HOUR = 6
-# A forecast is reliable when its first colour leads the second by this much.
-MIN_MARGIN = 0.15
+# A forecast is reliable when its first colour leads the second by this much,
+# in percentage points.
+CONF_MIN_MARGIN = "min_margin"
+DEFAULT_MIN_MARGIN = 15
