@@ -35,6 +35,19 @@ Needs Home Assistant 2026.11.0 or later.
 - **A next red or white day** can be an unreliable one: check `reliable` before acting on it. The state is `unknown` when none is forecast.
 - **Updates:** the site publishes at about 7:00 and 15:00, and the integration reads it every hour. If the site cannot be reached, the last forecast is kept for 24 hours, then the entities become unavailable. It is not kept across a restart.
 
+### History
+
+`_j1` to `_j9` describe another day every morning, so their attributes are not recorded. Their states still are: an integration cannot exclude them itself. To do so, add this to `configuration.yaml` (merge it with your `recorder:` section if you have one), then restart:
+
+```yaml
+recorder:
+  exclude:
+    entity_globs:
+      - sensor.open_dpe_tempo_j*
+```
+
+Use `sensor.open_dpe_*` to exclude all the sensors. Adapt the pattern if you renamed them.
+
 ### Example
 
 Notify the evening before a probable red day:
@@ -91,3 +104,12 @@ La [prévision des couleurs Tempo](https://open-dpe.fr/tempo-forecast/) d'open-d
 - `sensor.open_dpe_tempo_next_red` et `_next_white` : date du prochain jour rouge ou blanc prévu.
 
 Comme les jours Tempo, les jours changent à 6 h : J+1 est le jour Tempo qui suit celui en cours. Une prévision est dite fiable (`reliable`) quand sa couleur la plus probable devance la suivante d'au moins 0,15. Si le site est injoignable, la dernière prévision est conservée 24 heures.
+
+**Historique :** les attributs de `_j1` à `_j9` ne sont pas enregistrés, leurs états le sont. Pour les exclure aussi, ajoutez à `configuration.yaml` (à fusionner avec une section `recorder:` existante), puis redémarrez :
+
+```yaml
+recorder:
+  exclude:
+    entity_globs:
+      - sensor.open_dpe_tempo_j*
+```

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
+from homeassistant.const import MATCH_ALL
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
@@ -54,6 +55,8 @@ class TempoDaySensor(OpenDpeSensor):
 
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_translation_key = "tempo_day"
+    # The day described changes every morning: a history of its details misleads.
+    _unrecorded_attributes = frozenset({MATCH_ALL})
 
     def __init__(self, coordinator: OpenDpeCoordinator, offset: int) -> None:
         super().__init__(coordinator, f"tempo_j{offset}")

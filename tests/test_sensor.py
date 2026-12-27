@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 
 import aiohttp
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import MATCH_ALL
 import pytest
 from pytest_homeassistant.common import async_fire_time_changed
 
@@ -63,6 +64,18 @@ async def test_forecast_attributes_for_the_dashboard_card(hass, aioclient_mock):
     assert state.attributes["fetched_at"] == "2026-12-26T14:00:00+01:00"
     assert state.attributes["published_at"] == "2026-12-26T14:45:44+01:00"
     assert state.attributes["attribution"] == "Data from open-dpe.fr (CC BY 4.0)"
+
+
+async def test_shifting_attributes_are_not_recorded(hass, aioclient_mock):
+    serve(aioclient_mock)
+    await setup_entry(hass)
+    for offset in range(1, 10):
+        state = hass.states.get(f"sensor.open_dpe_tempo_j{offset}")
+        assert MATCH_ALL in state.state_info["unrecorded_attributes"]
+        assert "date" in state.attributes
+    for entity_id in (RED, WHITE):
+        state = hass.states.get(entity_id)
+        assert MATCH_ALL not in state.state_info["unrecorded_attributes"]
 
 
 @pytest.mark.parametrize(
