@@ -1,5 +1,7 @@
 # Open DPE for Home Assistant
 
+[![Coverage](https://codecov.io/gh/GhislainC/ha-open-dpe/graph/badge.svg)](https://codecov.io/gh/GhislainC/ha-open-dpe)
+
 The [Tempo colour forecast](https://open-dpe.fr/tempo-forecast/) of open-dpe.fr in Home Assistant: the probable colour (blue, white, red) of EDF Tempo days several days ahead.
 
 [Français](#français)
