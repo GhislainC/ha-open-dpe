@@ -11,6 +11,10 @@ ATTRIBUTION = "Data from open-dpe.fr (CC BY 4.0)"
 
 COLOURS = ("bleu", "blanc", "rouge")
 
+# One entry only, so one file.
+STORAGE_KEY = f"{DOMAIN}.history"
+STORAGE_VERSION = 1
+
 UPDATE_INTERVAL = timedelta(hours=1)
 # How long the last good forecast stays usable when the site cannot be read.
 MAX_AGE = timedelta(hours=24)

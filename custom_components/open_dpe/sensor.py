@@ -54,6 +54,7 @@ class TempoDaySensor(OpenDpeSensor):
 
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_translation_key = "tempo_day"
+    _unrecorded_attributes = frozenset({"history"})
 
     def __init__(self, coordinator: OpenDpeCoordinator, offset: int) -> None:
         super().__init__(coordinator, f"tempo_j{offset}")
@@ -63,7 +64,7 @@ class TempoDaySensor(OpenDpeSensor):
 
     def _update_attrs(self) -> None:
         day = self.coordinator.day_ahead(self._offset)
-        attributes = day.as_dict() if day else {}
+        attributes = self.coordinator.describe(day) if day else {}
         self._attr_native_value = attributes.pop("color", None)
         self._attr_extra_state_attributes = attributes
 
@@ -84,7 +85,7 @@ class TempoForecastSensor(OpenDpeSensor):
         days = self.coordinator.upcoming()
         self._attr_native_value = len(days)
         self._attr_extra_state_attributes = {
-            "days": [day.as_dict() for day in days],
+            "days": [self.coordinator.describe(day) for day in days],
             "fetched_at": dt_util.as_local(forecast.fetched_at).isoformat(),
             "published_at": dt_util.as_local(published).isoformat()
             if published

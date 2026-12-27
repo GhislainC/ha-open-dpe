@@ -6,6 +6,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 
 from .coordinator import OpenDpeConfigEntry, OpenDpeCoordinator
+from .history import ForecastHistory
 
 PLATFORMS = [Platform.SENSOR]
 
@@ -21,3 +22,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: OpenDpeConfigEntry) -> b
 
 async def async_unload_entry(hass: HomeAssistant, entry: OpenDpeConfigEntry) -> bool:
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: OpenDpeConfigEntry) -> None:
+    await ForecastHistory(hass).async_remove()
