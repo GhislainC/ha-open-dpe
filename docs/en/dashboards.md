@@ -15,12 +15,15 @@ content: |
   {% set names = {'bleu': 'Blue', 'blanc': 'White', 'rouge': 'Red'} %}
   | Day | Colour | Probability |
   |---|---|---|
-  {% for day in state_attr('sensor.open_dpe_tempo_forecast', 'days') -%}
+  {% for day in state_attr('sensor.open_dpe_tempo_forecast', 'days') or [] -%}
   | {{ as_datetime(day.date).strftime('%a %d/%m') }} | {{ icons[day.color] }} {{ names[day.color] }} | {{ (day.probability * 100) | round }} %{{ '' if day.reliable else ' (uncertain)' }} |
   {% endfor %}
 ```
 
 ## The next days
+
+The card below shows three days. Remove the rows beyond your
+[number of days](configuration.md).
 
 ```yaml
 type: entities

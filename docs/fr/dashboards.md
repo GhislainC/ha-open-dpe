@@ -16,13 +16,16 @@ content: |
   {% set jours = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'] %}
   | Jour | Couleur | Probabilité |
   |---|---|---|
-  {% for day in state_attr('sensor.open_dpe_tempo_forecast', 'days') -%}
+  {% for day in state_attr('sensor.open_dpe_tempo_forecast', 'days') or [] -%}
   {% set date = as_datetime(day.date) -%}
   | {{ jours[date.weekday()] }} {{ date.strftime('%d/%m') }} | {{ icons[day.color] }} {{ day.color | capitalize }} | {{ (day.probability * 100) | round }} %{{ '' if day.reliable else ' (incertain)' }} |
   {% endfor %}
 ```
 
 ## Les prochains jours
+
+La carte ci-dessous montre trois jours. Retirez les lignes au-delà de votre
+[nombre de jours](configuration.md).
 
 ```yaml
 type: entities

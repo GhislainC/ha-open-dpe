@@ -32,18 +32,21 @@ actions:
 
 ## Tell me when a red day appears in the forecast
 
+Once per red day, as soon as its forecast is reliable:
+
 ```yaml
 alias: Tell me when a red day appears in the forecast
 triggers:
   - trigger: state
     entity_id: sensor.open_dpe_tempo_next_red
-    not_from: unavailable
-    not_to:
-      - unknown
-      - unavailable
 conditions:
   - condition: template
-    value_template: "{{ state_attr('sensor.open_dpe_tempo_next_red', 'reliable') }}"
+    value_template: >-
+      {{ state_attr('sensor.open_dpe_tempo_next_red', 'reliable') == true
+         and trigger.from_state is not none
+         and trigger.from_state.state != 'unavailable'
+         and (trigger.from_state.state != trigger.to_state.state
+              or not trigger.from_state.attributes.get('reliable')) }}
 actions:
   - action: notify.notify
     data:

@@ -32,18 +32,21 @@ actions:
 
 ## Me signaler un jour rouge qui apparaît dans la prévision
 
+Une fois par jour rouge, dès que sa prévision est fiable :
+
 ```yaml
 alias: Me signaler un jour rouge qui apparaît dans la prévision
 triggers:
   - trigger: state
     entity_id: sensor.open_dpe_tempo_next_red
-    not_to:
-      - unknown
-      - unavailable
-    not_from: unavailable
 conditions:
   - condition: template
-    value_template: "{{ state_attr('sensor.open_dpe_tempo_next_red', 'reliable') }}"
+    value_template: >-
+      {{ state_attr('sensor.open_dpe_tempo_next_red', 'reliable') == true
+         and trigger.from_state is not none
+         and trigger.from_state.state != 'unavailable'
+         and (trigger.from_state.state != trigger.to_state.state
+              or not trigger.from_state.attributes.get('reliable')) }}
 actions:
   - action: notify.notify
     data:
