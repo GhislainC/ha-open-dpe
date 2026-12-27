@@ -12,7 +12,10 @@ The [Tempo colour forecast](https://open-dpe.fr/tempo-forecast/) of open-dpe.fr 
 
 Needs Home Assistant 2026.11.0 or later.
 
-- **HACS:** add `https://github.com/GhislainC/ha-open-dpe` as a custom repository of type *Integration*, install *Open DPE*, restart.
+- **HACS:** use this button to open the repository in HACS, download *Open DPE*, restart.
+
+  [![Open this repository in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=GhislainC&repository=ha-open-dpe&category=integration)
+
 - **By hand:** unzip `open_dpe.zip` from the [latest release](https://github.com/GhislainC/ha-open-dpe/releases/latest) into `custom_components/open_dpe` in your configuration folder, restart.
 
 <!-- ha-marketplace:exclude-end -->
@@ -94,7 +97,9 @@ La [prévision des couleurs Tempo](https://open-dpe.fr/tempo-forecast/) d'open-d
 
 <!-- ha-marketplace:exclude-start -->
 
-**Installation** (Home Assistant 2026.11.0 ou plus récent) : ajoutez `https://github.com/GhislainC/ha-open-dpe` comme dépôt personnalisé HACS de type *Intégration*, installez *Open DPE*, puis redémarrez.
+**Installation** (Home Assistant 2026.11.0 ou plus récent) : ouvrez le dépôt dans HACS avec ce bouton, téléchargez *Open DPE*, puis redémarrez.
+
+[![Ouvrir ce dépôt dans HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=GhislainC&repository=ha-open-dpe&category=integration)
 
 <!-- ha-marketplace:exclude-end -->
 
