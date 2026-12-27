@@ -9,7 +9,7 @@ from typing import Any
 
 import aiohttp
 
-from .const import COLOURS, MIN_MARGIN, TEMPO_URL, USER_AGENT
+from .const import COLOURS, DEFAULT_MIN_MARGIN, TEMPO_URL, USER_AGENT
 
 _TIMEOUT = aiohttp.ClientTimeout(total=20)
 
@@ -36,6 +36,8 @@ class TempoDay:
     probability_bleu: float
     probability_blanc: float
     probability_rouge: float
+    # In percent, as the user sets it.
+    min_margin: int = DEFAULT_MIN_MARGIN
 
     @property
     def margin(self) -> float:
@@ -48,7 +50,7 @@ class TempoDay:
 
     @property
     def reliable(self) -> bool:
-        return self.margin >= MIN_MARGIN
+        return self.margin >= self.min_margin / 100
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -74,7 +76,7 @@ def _probability(row: dict, key: str) -> float:
     return float(value)
 
 
-def _parse_day(row: dict) -> TempoDay:
+def _parse_day(row: dict, min_margin: int) -> TempoDay:
     color = row["tempo_color"]
     if color not in COLOURS:
         raise ValueError(f"unknown colour: {color!r}")
@@ -85,15 +87,20 @@ def _parse_day(row: dict) -> TempoDay:
         probability_bleu=_probability(row, "probability_bleu"),
         probability_blanc=_probability(row, "probability_blanc"),
         probability_rouge=_probability(row, "probability_rouge"),
+        min_margin=min_margin,
     )
 
 
-def parse_forecast(payload: Any) -> tuple[TempoDay, ...]:
+def parse_forecast(
+    payload: Any, min_margin: int = DEFAULT_MIN_MARGIN
+) -> tuple[TempoDay, ...]:
     """Every day of the feed, oldest first. Anything unexpected is an error."""
     if not isinstance(payload, list) or not payload:
         raise OpenDpeDataError("the forecast is not a list of days")
     try:
-        days = sorted((_parse_day(row) for row in payload), key=lambda day: day.date)
+        days = sorted(
+            (_parse_day(row, min_margin) for row in payload), key=lambda day: day.date
+        )
     except (KeyError, TypeError, ValueError) as err:
         raise OpenDpeDataError(f"invalid forecast: {err!r}") from err
     if len({day.date for day in days}) != len(days):
@@ -111,7 +118,7 @@ def _published_at(header: str | None) -> datetime | None:
 
 
 async def fetch_forecast(
-    session: aiohttp.ClientSession,
+    session: aiohttp.ClientSession, min_margin: int = DEFAULT_MIN_MARGIN
 ) -> tuple[tuple[TempoDay, ...], datetime | None]:
     """The forecast and when the site published it."""
     try:
@@ -125,4 +132,4 @@ async def fetch_forecast(
         raise OpenDpeConnectionError(f"cannot reach open-dpe.fr: {err!r}") from err
     except ValueError as err:
         raise OpenDpeDataError(f"the answer is not JSON: {err}") from err
-    return parse_forecast(payload), published_at
+    return parse_forecast(payload, min_margin), published_at

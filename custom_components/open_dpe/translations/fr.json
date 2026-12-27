@@ -3,12 +3,14 @@
     "step": {
       "user": {
         "title": "Open DPE",
-        "description": "Ajouter la prévision des couleurs Tempo d'open-dpe.fr.",
+        "description": "Ajouter la prévision des couleurs Tempo d'open-dpe.fr.\n\n**Marge de fiabilité :** l'écart entre la couleur la plus probable et la deuxième. Plus il est grand, plus la prévision est sûre.\n\n- Bleu : 50 %\n- Blanc : 35 %\n- Rouge : 15 %\n\nLa marge est de 50 − 35 = 15 points. Avec un seuil de 15 %, ce jour est fiable. Avec 20 %, il ne l'est pas.",
         "data": {
-          "days": "Nombre de jours"
+          "days": "Nombre de jours",
+          "min_margin": "Seuil de fiabilité"
         },
         "data_description": {
-          "days": "Capteurs de couleur quotidiens à créer, à partir de J+1. Le réduire supprime les capteurs des jours au-delà."
+          "days": "Capteurs de couleur quotidiens à créer, à partir de J+1. Le réduire supprime les capteurs des jours au-delà.",
+          "min_margin": "Marge minimale pour qu'un jour soit fiable. Plus il est élevé, plus c'est strict."
         }
       }
     },
@@ -24,11 +26,14 @@
     "step": {
       "init": {
         "title": "Open DPE",
+        "description": "**Marge de fiabilité :** l'écart entre la couleur la plus probable et la deuxième. Plus il est grand, plus la prévision est sûre.\n\n- Bleu : 50 %\n- Blanc : 35 %\n- Rouge : 15 %\n\nLa marge est de 50 − 35 = 15 points. Avec un seuil de 15 %, ce jour est fiable. Avec 20 %, il ne l'est pas.",
         "data": {
-          "days": "Nombre de jours"
+          "days": "Nombre de jours",
+          "min_margin": "Seuil de fiabilité"
         },
         "data_description": {
-          "days": "Capteurs de couleur quotidiens à créer, à partir de J+1. Le réduire supprime les capteurs des jours au-delà."
+          "days": "Capteurs de couleur quotidiens à créer, à partir de J+1. Le réduire supprime les capteurs des jours au-delà.",
+          "min_margin": "Marge minimale pour qu'un jour soit fiable. Plus il est élevé, plus c'est strict."
         }
       }
     }

@@ -39,6 +39,17 @@ def test_margin(bleu, blanc, rouge, margin, reliable):
 
 
 @pytest.mark.parametrize(
+    ("min_margin", "reliable"), [(0, True), (14, True), (15, True), (16, False)]
+)
+def test_chosen_threshold(min_margin, reliable):
+    payload = [
+        row(probability_bleu=0.5, probability_blanc=0.35, probability_rouge=0.15)
+    ]
+    (day,) = parse_forecast(payload, min_margin)
+    assert day.reliable is reliable
+
+
+@pytest.mark.parametrize(
     "payload",
     [
         [],

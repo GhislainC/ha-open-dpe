@@ -24,9 +24,12 @@ Needs Home Assistant 2026.11.0 or later.
 
 ## Set up
 
-*Settings → Devices & services → Add integration → Open DPE*, then choose the number of days: how many daily colour sensors to create, from 1 to 12 (9 by default).
+*Settings → Devices & services → Add integration → Open DPE*, then choose:
 
-To change it later, use *Configure* on the integration. Lowering it removes the sensors of the days beyond, so automations which use them stop working. The other sensors always cover the whole forecast.
+- **Number of days:** how many daily colour sensors to create, from 1 to 12 (9 by default).
+- **Reliability threshold:** how far ahead of the second colour the most probable one must be for a day to be `reliable`, from 0 to 100 % (15 % by default).
+
+To change them later, use *Configure* on the integration. Lowering the number of days removes the sensors of the days beyond, so automations which use them stop working. The other sensors always cover the whole forecast.
 
 ## Entities
 
@@ -37,7 +40,7 @@ To change it later, use *Configure* on the integration. Lowering it removes the 
 | `sensor.open_dpe_tempo_next_red` | date of the next forecast red day | `probability`, `reliable`, `days_until` |
 | `sensor.open_dpe_tempo_next_white` | date of the next forecast white day | `probability`, `reliable`, `days_until` |
 
-- **Probabilities** go from 0 to 1. `margin` is the lead of the most probable colour over the second; a day is `reliable` from 0.15.
+- **Probabilities** go from 0 to 1. `margin` is the lead of the most probable colour over the second; a day is `reliable` when its `margin` reaches the threshold, 15 % by default (a `margin` of 0.15).
 - **A day the forecast does not reach** has the state `unknown`.
 - **Days start at 6:00**, like Tempo days. J+1 is the Tempo day after the running one, so before 6:00 it is the day starting that morning. `days_until` counts the same way.
 - **A next red or white day** can be an unreliable one: check `reliable` before acting on it. The state is `unknown` when none is forecast.
@@ -105,7 +108,7 @@ La [prévision des couleurs Tempo](https://open-dpe.fr/tempo-forecast/) d'open-d
 
 <!-- ha-marketplace:exclude-end -->
 
-**Configuration :** *Paramètres → Appareils et services → Ajouter une intégration → Open DPE*. Choisissez le nombre de jours, c'est-à-dire de capteurs de couleur quotidiens, de 1 à 12 (9 par défaut). Il se change ensuite avec *Configurer* sur l'intégration. Le réduire supprime les capteurs des jours au-delà : les automatisations qui les utilisent ne fonctionnent plus. Les autres capteurs couvrent toujours toute la prévision.
+**Configuration :** *Paramètres → Appareils et services → Ajouter une intégration → Open DPE*. Choisissez le nombre de jours, c'est-à-dire de capteurs de couleur quotidiens, de 1 à 12 (9 par défaut), et le seuil de fiabilité, de 0 à 100 % (15 % par défaut). Ils se changent ensuite avec *Configurer* sur l'intégration. Réduire le nombre de jours supprime les capteurs des jours au-delà : les automatisations qui les utilisent ne fonctionnent plus. Les autres capteurs couvrent toujours toute la prévision.
 
 **Entités :**
 
@@ -113,7 +116,7 @@ La [prévision des couleurs Tempo](https://open-dpe.fr/tempo-forecast/) d'open-d
 - `sensor.open_dpe_tempo_forecast` : toute la prévision dans l'attribut `days`, pour les cartes.
 - `sensor.open_dpe_tempo_next_red` et `_next_white` : date du prochain jour rouge ou blanc prévu.
 
-Comme les jours Tempo, les jours changent à 6 h : J+1 est le jour Tempo qui suit celui en cours. Une prévision est dite fiable (`reliable`) quand sa couleur la plus probable devance la suivante d'au moins 0,15. Si le site est injoignable, la dernière prévision est conservée 24 heures.
+Comme les jours Tempo, les jours changent à 6 h : J+1 est le jour Tempo qui suit celui en cours. Une prévision est dite fiable (`reliable`) quand sa couleur la plus probable devance la suivante d'au moins le seuil choisi, 15 % par défaut (une `margin` de 0,15). Si le site est injoignable, la dernière prévision est conservée 24 heures.
 
 **Historique :** les attributs de `_j1` à `_j9` ne sont pas enregistrés, leurs états le sont. Pour les exclure aussi, ajoutez à `configuration.yaml` (à fusionner avec une section `recorder:` existante), puis redémarrez :
 
