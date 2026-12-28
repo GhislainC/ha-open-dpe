@@ -1,0 +1,14 @@
+# Written by Copier, do not edit: see the update-from-template guide
+_commit: f9e1a10
+_src_path: /home/ghislain/git_project/ha-integration-template
+author: Ghislain Chatras
+copyright_year: '2026'
+demo_port: 8125
+description: The Tempo colour forecast of open-dpe.fr in Home Assistant.
+domain: open_dpe
+french_docs: true
+github_owner: GhislainC
+min_homeassistant: 2026.11.0
+project_name: Open DPE
+repository: ha-open-dpe
+test_homeassistant: 2026.12.3
