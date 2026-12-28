@@ -23,6 +23,8 @@ consumption before a red day.
 
 - **[A sensor per day](https://ghislainc.github.io/ha-open-dpe/entities/)**, up to 12 days ahead, with the probability
   of each colour.
+- **[The trend of each day](https://ghislainc.github.io/ha-open-dpe/entities/#trend)**, to see whether a red day is becoming more or
+  less likely.
 - **[The next red and white days](https://ghislainc.github.io/ha-open-dpe/entities/)**, as dates.
 - **[A reliability flag](https://ghislainc.github.io/ha-open-dpe/entities/#reliability)**, with a threshold you
   choose, to act only on clear forecasts.

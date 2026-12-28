@@ -138,6 +138,17 @@ async def test_forecast_attributes_for_the_dashboard_card(hass, aioclient_mock):
         "probability_rouge": 0.77,
         "margin": 0.58,
         "reliable": True,
+        "change_bleu": None,
+        "change_blanc": None,
+        "change_rouge": None,
+        "history": [
+            {
+                "published_at": "2026-12-26T14:45:44+01:00",
+                "probability_bleu": 0.19,
+                "probability_blanc": 0.04,
+                "probability_rouge": 0.77,
+            }
+        ],
     }
     assert state.attributes["fetched_at"] == "2026-12-26T14:00:00+01:00"
     assert state.attributes["published_at"] == "2026-12-26T14:45:44+01:00"

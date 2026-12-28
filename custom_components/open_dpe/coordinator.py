@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 import logging
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
@@ -22,6 +24,7 @@ from .const import (
     MAX_AGE,
     UPDATE_INTERVAL,
 )
+from .history import ForecastHistory
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -40,6 +43,10 @@ def tempo_day(now: datetime) -> date:
     return (now - timedelta(hours=DAY_START_HOUR)).date()
 
 
+def _after(days: Iterable[TempoDay], today: date) -> list[TempoDay]:
+    return [day for day in days if day.date > today]
+
+
 class OpenDpeCoordinator(DataUpdateCoordinator[Forecast]):
     """The Tempo forecast."""
 
@@ -53,6 +60,10 @@ class OpenDpeCoordinator(DataUpdateCoordinator[Forecast]):
             name=DOMAIN,
             update_interval=UPDATE_INTERVAL,
         )
+        self.history = ForecastHistory(hass)
+
+    async def _async_setup(self) -> None:
+        await self.history.async_load()
 
     async def _async_update_data(self) -> Forecast:
         try:
@@ -62,7 +73,12 @@ class OpenDpeCoordinator(DataUpdateCoordinator[Forecast]):
             )
         except OpenDpeError as err:
             raise UpdateFailed(str(err)) from err
-        return Forecast(days, dt_util.utcnow(), published_at)
+        fetched_at = dt_util.utcnow()
+        today = tempo_day(dt_util.now())
+        await self.history.async_record(
+            _after(days, today), published_at or fetched_at, today
+        )
+        return Forecast(days, fetched_at, published_at)
 
     @property
     def fresh(self) -> bool:
@@ -72,14 +88,17 @@ class OpenDpeCoordinator(DataUpdateCoordinator[Forecast]):
 
     def upcoming(self) -> list[TempoDay]:
         """The days after today's, which the feed lists until its morning update."""
-        today = tempo_day(dt_util.now())
-        return [day for day in self.data.days if day.date > today]
+        return _after(self.data.days, tempo_day(dt_util.now()))
 
     def day(self, when: date) -> TempoDay | None:
         return next((day for day in self.upcoming() if day.date == when), None)
 
     def day_ahead(self, offset: int) -> TempoDay | None:
         return self.day(tempo_day(dt_util.now()) + timedelta(days=offset))
+
+    def describe(self, day: TempoDay) -> dict[str, Any]:
+        """A day as the entities show it: its forecast and its trend."""
+        return {**day.as_dict(), **self.history.trend(day)}
 
     @callback
     def async_start_clock(self) -> CALLBACK_TYPE:
