@@ -57,8 +57,10 @@ class ForecastHistory:
                 **{key: getattr(day, key) for key in _PROBABILITIES},
             }
             records[when] = [*records.get(when, []), record]
-        self._records = records
+        # Only now: the entities may be rewritten while the file is, with the old
+        # forecast.
         await self._store.async_save(records)
+        self._records = records
 
     def trend(self, day: TempoDay) -> dict[str, Any]:
         """The change since the previous publication, and every record of ``day``."""

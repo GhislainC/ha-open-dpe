@@ -53,8 +53,14 @@ The trend follows the date: what J+2 showed yesterday, J+1 shows today.
 
 The integration builds the history itself, so it starts when you install it. The
 changes are empty until a date has two records. A publication which changes no
-upcoming day is not recorded, and those made while Home Assistant is stopped are
-missed. The history is kept across restarts, and deleted with the integration.
+upcoming day is not recorded. The history is kept across restarts, and deleted
+with the integration.
+
+The integration only sees what it reads every hour. A publication replaced before
+the next reading is missed, as are those made while Home Assistant is stopped.
+
+`published_at` is when the site published the forecast. If the site does not say,
+it is when Home Assistant read it.
 
 ## Updates
 

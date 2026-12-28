@@ -1,7 +1,8 @@
 """The trend of each day, from one publication to the next."""
 
 from copy import deepcopy
-from datetime import timedelta
+from datetime import date, timedelta
+from unittest.mock import patch
 
 from homeassistant.const import MATCH_ALL
 from pytest_homeassistant.common import async_fire_time_changed
@@ -66,6 +67,23 @@ async def test_new_publication(hass, aioclient_mock, freezer):
     assert changes(hass.states.get(J1)) == [0.0, 0.0, 0.0]
     days = hass.states.get("sensor.open_dpe_tempo_forecast").attributes["days"]
     assert days[3]["change_rouge"] == -0.22
+
+
+async def test_trend_unchanged_while_saving(hass, aioclient_mock, freezer):
+    serve(aioclient_mock)
+    entry = await setup_entry(hass)
+    coordinator = entry.runtime_data
+    day = coordinator.day(date(2026, 12, 30))
+    during = []
+
+    async def save(data):
+        during.append(coordinator.history.trend(day)["change_rouge"])
+
+    serve(aioclient_mock, json=revised(), headers=SECOND_HEADERS)
+    with patch.object(coordinator.history._store, "async_save", save):
+        await advance(hass, freezer, hours=1, seconds=1)
+    assert during == [None]
+    assert hass.states.get(J4).attributes["change_rouge"] == -0.22
 
 
 async def test_same_forecast_again(hass, aioclient_mock, freezer):

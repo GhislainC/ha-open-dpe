@@ -51,9 +51,15 @@ La tendance suit la date : ce que J+2 montrait hier, J+1 le montre aujourd'hui.
 
 L'intégration construit elle-même l'historique, qui commence donc à
 l'installation. Les variations sont vides tant qu'une date n'a pas deux relevés.
-Une publication qui ne change aucun jour à venir n'est pas relevée, et celles
-faites pendant que Home Assistant est arrêté sont manquées. L'historique est
-conservé après un redémarrage, et supprimé avec l'intégration.
+Une publication qui ne change aucun jour à venir n'est pas relevée. L'historique
+est conservé après un redémarrage, et supprimé avec l'intégration.
+
+L'intégration ne voit que ce qu'elle lit toutes les heures. Une publication
+remplacée avant la lecture suivante est manquée, comme celles faites pendant que
+Home Assistant est arrêté.
+
+`published_at` est l'heure à laquelle le site a publié la prévision. S'il ne la
+donne pas, c'est celle à laquelle Home Assistant l'a lue.
 
 ## Mises à jour
 
