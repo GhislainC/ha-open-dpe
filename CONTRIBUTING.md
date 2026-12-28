@@ -29,6 +29,12 @@ uv run ruff format
 uv run ty check
 ```
 
+To see which lines the tests do not cover:
+
+```shell
+uv run pytest --cov --cov-report=term-missing
+```
+
 [prek](https://github.com/j178/prek) runs the linters, the formatter and the type
 checker before each commit:
 
@@ -61,12 +67,47 @@ OPEN_DPE_FEED=feed.json uv run pytest tests/test_live_feed.py
 
 - One subject per pull request.
 - A test for each fix or new feature.
-- The README updated when the behaviour changes. Update its French
-  section too, where it covers the change.
+- The documentation updated when the behaviour changes, in both languages (see
+  below).
 - New or changed texts in `strings.json`, in `translations/en.json` (an
   identical copy) and in `translations/fr.json`, all under
   `custom_components/open_dpe/`.
 - The `version` of `manifest.json` left at `0.0.0`: releasing sets it.
+
+## Documentation
+
+The full documentation is in [docs/](docs/), in English (`docs/en/`) and French
+(`docs/fr/`), with the same pages. It is published at
+<https://ghislainc.github.io/ha-open-dpe/> when a release is
+published, so that it describes what users can install. The README is only a
+short presentation: the main features, the installation and links.
+
+A correction which cannot wait for a release is published by running the
+*Documentation* workflow by hand on `main`. That publishes everything on `main`,
+including what is not released yet.
+
+To preview it while writing, or to build it as the checks do:
+
+```shell
+uv run --group docs zensical serve                        # or -f zensical.fr.toml
+uv run --group docs zensical build --clean --strict
+uv run --group docs zensical build --clean --strict -f zensical.fr.toml
+```
+
+Write for someone who has just started with Home Assistant:
+
+- Say what something is for before how it works, and explain a term the first
+  time it is used.
+- Show the way through the user interface first, then YAML.
+- Give complete examples which can be pasted, and run them before documenting
+  their result.
+- Use clear, short sentences, and headings which say what the reader wants to do.
+- Give every image an alternative text, and never rely on colour alone.
+- Take screenshots from a demo installation: never show personal names,
+  addresses or devices. Keep each image under 500 kB, in `docs/<language>/images/`.
+- A change goes to both languages. A new page is added to `nav` in
+  [zensical.toml](zensical.toml) and [zensical.fr.toml](zensical.fr.toml).
+- Keep the estimate and non-affiliation notices, and the attribution of the data.
 
 ## Pull requests
 
@@ -93,7 +134,8 @@ The instructions for coding agents are in [AGENTS.md](AGENTS.md).
 
 For the maintainer. Release Drafter keeps a draft release up to date. Publishing
 it is the release: a workflow writes the version of the tag in `manifest.json`
-and attaches the zip which HACS installs.
+and attaches the zip which HACS installs, and another publishes the
+documentation.
 
 ## Licence
 

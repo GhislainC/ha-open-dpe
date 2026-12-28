@@ -2,5 +2,10 @@ __pycache__/
 *.pyc
 .venv/
 .pytest_cache/
+.coverage
+coverage.xml
 .ruff_cache/
 tests/testing_config/
+# Documentation site
+site/
+.cache/

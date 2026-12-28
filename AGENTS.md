@@ -15,12 +15,17 @@ In `custom_components/open_dpe/`:
 - `sensor.py` and `entity.py`: the entities.
 - `config_flow.py`, `diagnostics.py`, `const.py`.
 
+The documentation site is in `docs/en/` and `docs/fr/`, with its navigation in
+`zensical.toml` and `zensical.fr.toml`.
+
 ## Commands
 
 ```shell
 uv run pytest                                   # all tests
 uv run pytest tests/test_sensor.py -k NAME   # some tests
 uv run prek run --all-files                     # lint, format, type check
+uv run --group docs zensical build --clean --strict                      # documentation
+uv run --group docs zensical build --clean --strict -f zensical.fr.toml  # in French
 ```
 
 Always go through `uv run`, never a global Python or `pip`. The tests and `prek`
@@ -56,6 +61,16 @@ must pass before you say the work is done. Say what you did not run.
 - `tests/fixtures/tempo_days.json` is a real answer of the site: do not edit it
   to suit a test.
 - Keep the attribution of the data (CC BY 4.0).
+
+## Documentation
+
+Follow *Documentation* in [CONTRIBUTING.md](CONTRIBUTING.md). In short:
+
+- The README stays a short presentation. Details go in `docs/`.
+- English and French change together.
+- Write for beginners: the user interface first, then YAML.
+- Run every example before stating its result. Do not invent output.
+- Screenshots come from a demo installation, never from the user's.
 
 ## Git and GitHub
 

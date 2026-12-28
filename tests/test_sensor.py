@@ -5,6 +5,8 @@ from zoneinfo import ZoneInfo
 
 import aiohttp
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import MATCH_ALL
+from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant.common import async_fire_time_changed
 
@@ -45,6 +47,83 @@ async def test_states(hass, aioclient_mock):
     assert white.attributes["reliable"] is False
 
 
+def daily_sensors(hass):
+    """The daily sensors with a state, by day."""
+    return [n for n in range(1, 13) if hass.states.get(f"sensor.open_dpe_tempo_j{n}")]
+
+
+async def set_days(hass, entry, days):
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    await hass.config_entries.options.async_configure(result["flow_id"], {"days": days})
+    await hass.async_block_till_done()
+
+
+async def test_fewer_days_leave_the_whole_forecast(hass, aioclient_mock):
+    serve(aioclient_mock)
+    await setup_entry(hass, {"days": 3})
+    assert daily_sensors(hass) == [1, 2, 3]
+    assert hass.states.get(FORECAST).state == "13"
+    assert hass.states.get(RED).state == "2026-12-30"
+
+
+async def test_most_days(hass, aioclient_mock):
+    serve(aioclient_mock)
+    await setup_entry(hass, {"days": 12})
+    assert daily_sensors(hass) == list(range(1, 13))
+    state = hass.states.get("sensor.open_dpe_tempo_j12")
+    assert state.state == FEED[11]["tempo_color"]
+    assert state.attributes["date"] == FEED[11]["date"]
+
+
+async def test_changing_the_number_of_days(hass, aioclient_mock):
+    serve(aioclient_mock)
+    entry = await setup_entry(hass)
+    registry = er.async_get(hass)
+    registry.async_update_entity(
+        "sensor.open_dpe_tempo_j5", new_entity_id="sensor.in_five_days"
+    )
+    await hass.async_block_till_done()
+
+    await set_days(hass, entry, 3)
+    assert daily_sensors(hass) == [1, 2, 3]
+    assert not hass.states.get("sensor.in_five_days")
+    assert len(er.async_entries_for_config_entry(registry, entry.entry_id)) == 6
+
+    await set_days(hass, entry, 9)
+    assert daily_sensors(hass) == [1, 2, 3, 4, 6, 7, 8, 9]
+    assert registry.async_get("sensor.in_five_days")
+
+
+def reliability(hass):
+    """``reliable`` of the next red and white days, from each sensor showing it."""
+    days = {d["date"]: d for d in hass.states.get(FORECAST).attributes["days"]}
+    return [
+        (
+            hass.states.get(entity_id).attributes["reliable"],
+            days[date]["reliable"],
+            hass.states.get(f"sensor.open_dpe_tempo_j{offset}").attributes["reliable"],
+        )
+        for entity_id, date, offset in (
+            (RED, "2026-12-30", 4),
+            (WHITE, "2027-01-04", 9),
+        )
+    ]
+
+
+async def test_changing_the_reliability_threshold(hass, aioclient_mock):
+    serve(aioclient_mock)
+    entry = await setup_entry(hass)
+    assert reliability(hass) == [(True,) * 3, (False,) * 3]
+
+    for min_margin, red, white in ((60, False, False), (3, True, True)):
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        await hass.config_entries.options.async_configure(
+            result["flow_id"], {"min_margin": min_margin}
+        )
+        await hass.async_block_till_done()
+        assert reliability(hass) == [(red,) * 3, (white,) * 3]
+
+
 async def test_forecast_attributes_for_the_dashboard_card(hass, aioclient_mock):
     serve(aioclient_mock)
     await setup_entry(hass)
@@ -74,6 +153,18 @@ async def test_forecast_attributes_for_the_dashboard_card(hass, aioclient_mock):
     assert state.attributes["fetched_at"] == "2026-12-26T14:00:00+01:00"
     assert state.attributes["published_at"] == "2026-12-26T14:45:44+01:00"
     assert state.attributes["attribution"] == "Data from open-dpe.fr (CC BY 4.0)"
+
+
+async def test_shifting_attributes_are_not_recorded(hass, aioclient_mock):
+    serve(aioclient_mock)
+    await setup_entry(hass)
+    for offset in range(1, 10):
+        state = hass.states.get(f"sensor.open_dpe_tempo_j{offset}")
+        assert MATCH_ALL in state.state_info["unrecorded_attributes"]
+        assert "date" in state.attributes
+    for entity_id in (RED, WHITE):
+        state = hass.states.get(entity_id)
+        assert MATCH_ALL not in state.state_info["unrecorded_attributes"]
 
 
 @pytest.mark.parametrize(

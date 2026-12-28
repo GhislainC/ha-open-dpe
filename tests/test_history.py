@@ -3,6 +3,7 @@
 from copy import deepcopy
 from datetime import timedelta
 
+from homeassistant.const import MATCH_ALL
 from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.open_dpe.const import STORAGE_KEY
@@ -147,7 +148,8 @@ async def test_removing_the_entry_deletes_the_history(
 
 
 async def test_history_is_not_recorded(hass, aioclient_mock):
+    """The day sensors record none of their attributes, so not this one."""
     serve(aioclient_mock)
     await setup_entry(hass)
     info = hass.states.get(J1).state_info
-    assert "history" in info["unrecorded_attributes"]
+    assert MATCH_ALL in info["unrecorded_attributes"]

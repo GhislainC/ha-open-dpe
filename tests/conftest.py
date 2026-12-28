@@ -34,8 +34,10 @@ def serve(aioclient_mock, **response):
     aioclient_mock.get(TEMPO_URL, **response)
 
 
-async def setup_entry(hass) -> MockConfigEntry:
-    entry = MockConfigEntry(domain=DOMAIN, title="Open DPE", data={})
+async def setup_entry(hass, options=None) -> MockConfigEntry:
+    entry = MockConfigEntry(
+        domain=DOMAIN, title="Open DPE", data={}, options=options or {}
+    )
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()

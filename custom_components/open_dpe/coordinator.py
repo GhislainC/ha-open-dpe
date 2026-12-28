@@ -16,7 +16,14 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .api import OpenDpeError, TempoDay, fetch_forecast
-from .const import DAY_START_HOUR, DOMAIN, MAX_AGE, UPDATE_INTERVAL
+from .const import (
+    CONF_MIN_MARGIN,
+    DAY_START_HOUR,
+    DEFAULT_MIN_MARGIN,
+    DOMAIN,
+    MAX_AGE,
+    UPDATE_INTERVAL,
+)
 from .history import ForecastHistory
 
 _LOGGER = logging.getLogger(__name__)
@@ -61,7 +68,8 @@ class OpenDpeCoordinator(DataUpdateCoordinator[Forecast]):
     async def _async_update_data(self) -> Forecast:
         try:
             days, published_at = await fetch_forecast(
-                async_get_clientsession(self.hass)
+                async_get_clientsession(self.hass),
+                self.config_entry.options.get(CONF_MIN_MARGIN, DEFAULT_MIN_MARGIN),
             )
         except OpenDpeError as err:
             raise UpdateFailed(str(err)) from err
